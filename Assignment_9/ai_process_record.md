@@ -83,11 +83,13 @@ cross-check it.
 
 ## Step 5 — Reflection
 
-Working with the LLM made the in-sample/out-of-sample gap concrete: the tangency portfolio's
-in-sample alpha (Newey-West t = 4.45) vanished once its weights were estimated on the other half
-of the sample, while the volatility-only rules barely moved. The LLM did not embed a look-ahead
-in the out-of-sample split; it scaled each half using the estimation half only, which was the
-error we were most worried about. The more subtle lesson was about inference rather than
-look-ahead: a choice of standard errors that the LLM made silently was enough to turn our
-"significant alpha" into a marginal one. Code that looks correct and reproduces the point
-estimates can still change the conclusion through a default we did not choose.
+- **Did working with an LLM change your understanding of the gap between in-sample and
+  out-of-sample performance?** Yes, it made the gap concrete. The tangency portfolio's
+  in-sample alpha looked very strong (Newey-West t = 4.45) but disappeared once its weights
+  were estimated on the other half of the sample, while the simple rules barely moved.
+  In-sample optimality looks impressive on paper but travels poorly.
+- **Did the LLM ever produce code that looked correct but embedded an in-sample look-ahead
+  you had to catch?** No, it scaled each held-out half using only the estimation half, which
+  was exactly the trap we were watching for. The surprise was a silent default instead: its
+  Newey-West standard errors turned our "significant" alpha (t = 2.23) into a marginal one
+  (t = 1.83), so code that reproduces our numbers can still change the conclusion.

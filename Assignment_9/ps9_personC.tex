@@ -63,39 +63,58 @@ Joint Wald $\chi^2_4$ ($p$) & \multicolumn{3}{c}{49.29 ($<0.001$)} & \multicolum
 \end{table}
 
 \begin{itemize}
-\item \textbf{Design a test to see if MOM captures TSMOM and vice versa.} We use a spanning
-regression rather than a correlation, because a high correlation does not make one strategy
-redundant. With one regressor, $\alpha_{B|A}>0$ exactly when $SR_B>\rho\,SR_A$, so spanning
-depends on the means as well as on the correlation. The test is also asymmetric: B can have
-zero alpha on A while A still has positive alpha on B, which is why we run it in both
-directions.
+\item \textbf{Design a test to see if MOM captures TSMOM and vice versa.} We use spanning
+regressions in both directions, not a correlation. If MOM captures TSMOM, TSMOM should earn
+no alpha once we control for MOM and the market, and vice versa. The two tests ask different
+questions, because one strategy can be redundant given the other without the reverse being
+true.
 
 \item \textbf{Run that test, show your results, and interpret the findings.} MOM does not
-capture TSMOM: TSMOM keeps a large, significant alpha in FX, FI, CM and in aggregate
-($t=6.0$), and only equities are insignificant. In the other direction, MOM's alphas on
-TSMOM are zero or negative everywhere except equity index futures, where MOM still earns
-about 3\% a year ($t=2.2$). The joint Wald test rejects both nulls, but the second rejection
-is driven by the positive equity alpha and the negative FX alpha, so it does not mean MOM
-adds value overall. TSMOM contains most of what MOM does, plus a time-series component that
-MOM, being market-neutral within each asset class, cannot replicate.
+capture TSMOM, but TSMOM captures most of MOM. TSMOM keeps a large, significant alpha in FX,
+FI, CM and in aggregate ($t=6.0$), while MOM's alphas on TSMOM are zero or negative everywhere
+except equity index futures. TSMOM holds what MOM holds plus a net long or short bet on each
+asset class, and MOM cannot copy that bet because it is market-neutral within each asset class.
 
-\item \textbf{What do you conclude?} TSMOM largely spans MOM, but MOM does not span TSMOM.
-The rule $SR_B>\rho\,SR_A$ predicts the sign of all eight alphas, because TSMOM has the
-higher Sharpe ratio in every asset class and the correlations are well below one.
-Cross-sectional momentum only adds something of its own in equity index futures.
+\item \textbf{What do you conclude?} TSMOM largely spans MOM, but not the other way round. The
+two strategies are related but not redundant, and equity index futures are the one place where
+cross-sectional momentum adds something of its own.
+\end{itemize}
+
+\paragraph{AI integration: does MOM span TSMOM?} We wrote our own test first, then described
+the two strategies to an LLM without our design and asked it to propose its own. In a second
+prompt we gave it our alphas, $t$-statistics and correlations to interpret.
+
+\begin{itemize}
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+
+\item[(i)] \textbf{Does the LLM propose a spanning regression, or only a correlation?} It
+proposes spanning regressions in both directions. It also explains why a correlation is not
+enough: $\alpha_{B|A}>0$ exactly when $SR_B>\rho\,SR_A$, so the answer depends on the means too,
+and this rule predicts the sign of all eight of our alphas.
+
+\item[(ii)] \textbf{Does it recognize that spanning is asymmetric, and which direction does the
+data support?} It does. It reads our results the same way we do: TSMOM spans MOM, MOM does not
+span TSMOM, and equities are the exception. It also caught something we missed, that TSMOM runs
+at much higher volatility than MOM, so we compare $t$-statistics rather than raw alphas.
+
+\item[(iii)] \textbf{If our test and its test disagree, which is more informative?} They
+disagree on one point, and its joint test is the more informative one. It proposed a GRS test
+of the four alphas, which does not apply because each asset class has its own regressor, the
+same problem as in (k), so we ran a Wald test instead. That test rejects TSMOM spanning MOM
+jointly ($p=0.009$), driven by the equity and FX alphas, but the economics do not change: MOM
+adds return only in equities.
+
 \end{itemize}
 
 %======================================================================
 \section*{Part 3: Hedge Funds}
 \subsection*{Question (n)}
 
-Hedge-fund returns are in excess of the one-month T-bill rate. The spreadsheet does not
-contain a T-bill column, so we use the Fama--French \texttt{RF} series. HFRI indices run
-from January 1990 to August 2019 and DJCS indices from January 1994 to June 2026; each
-regression ends at the last month for which all of the model's factors are available.
-Dedicated Short Bias ends early (HFRI December 2017, DJCS January 2017), so each GRS test is
-run on all ten indices over the shorter common sample and on the other nine over their full
-sample. RMRF(lag) is the previous month's RMRF.
+\textbf{Sample.} Hedge-fund returns are in excess of the Fama--French \texttt{RF}, because the
+spreadsheet has no T-bill column. HFRI runs from 1990-01 to 2019-08 and DJCS from 1994-01 to
+2026-06, and each regression ends when the model's factors run out. Dedicated Short Bias stops
+in 2017, so we run each GRS test with all ten indices on the shorter sample and with the other
+nine on the full sample. RMRF(lag) is the previous month's RMRF.
 
 \begin{table}[H]
 \centering
@@ -185,43 +204,34 @@ Managed Futures   & 0.06 (1.9) & $-0.04$ ($-1.1$) & 0.01 (0.1) & $-0.24$ ($-2.3$
 
 \begin{itemize}
 \item \textbf{Which model performs the best at pricing the hedge fund portfolios and why?}
-Model 7 performs best, although every model is rejected by the GRS test. It has the
-smallest average alpha for HFRI and the highest average $R^2$ in both families, because it
-adds the factors that credit- and carry-style strategies actually trade. Most of the
-improvement comes earlier, though: moving to the AMP factors (M4) and adding TSMOM (M5)
-roughly halves the alphas of Global Macro and Managed Futures, while the reversal factors
-in M6 add almost nothing. The everywhere factors and TSMOM do the heavy lifting, and BAB,
-Quality and Carry finish the job.
+Model 7 performs best, but no model passes the GRS test. It has the smallest alphas and the
+highest $R^2$, because it adds the factors that credit and carry strategies actually trade.
+Most of the work is done earlier, though: adding TSMOM in Model 5 roughly halves the alphas of
+Global Macro and Managed Futures, while the reversal factors in Model 6 add almost nothing.
 
-\item \textbf{What factors do the various hedge fund strategies load on?} Directional
-strategies load mainly on the market: Long/Short Equity and Emerging Markets have betas of
-about 0.45--0.6, and Dedicated Short about $-0.85$. Managed Futures and Global Macro load on
-TSMOM, Convertible Arbitrage, FI Relative Value and Event Driven load on BAB and Carry, and
-Equity Market Neutral loads on momentum. Each strategy looks like a combination of a few
-traded factors.
+\item \textbf{What factors do the various hedge fund strategies load on?} Each strategy loads
+on the factors that match its style. Long/Short Equity and Emerging Markets load mostly on the
+market, and Dedicated Short has a beta of about $-0.85$. Managed Futures and Global Macro load
+on TSMOM, the arbitrage strategies load on BAB and Carry, and Equity Market Neutral loads on
+momentum.
 
-\item \textbf{Do these make sense?} Yes, the loadings match what the strategies say they do.
-Managed futures funds run trend-following programs, which is time-series momentum;
-convertible and fixed-income arbitrage earn a credit and carry spread, which shows up as
-Carry and BAB; and a short-biased fund should have a strongly negative market beta. The
-factor models recover the strategies' stated styles from returns alone.
+\item \textbf{Do these make sense?} Yes, they match what the funds say they do. Managed futures
+funds follow trends, convertible and fixed-income arbitrage earn a credit and carry spread, and
+a short-biased fund should move against the market. The factor models recover each style from
+returns alone.
 
-\item \textbf{Is there anything surprising?} Yes, three things stand out. Long/Short
-Equity and the fund composites load \emph{negatively} on VAL, so these funds tilt toward
-growth rather than value. Equity Market Neutral is not market neutral (beta about 0.1) and keeps a
-significant alpha under every model. Finally, DJCS Managed Futures has a \emph{negative}
-alpha of about $-3.6\%$ a year under Model 7 ($t=-2.2$): it earns less than its TSMOM
-exposure would deliver, which is what we would expect from fees charged on a cheap,
-replicable strategy.
+\item \textbf{Is there anything surprising?} Yes, three results surprised us. Long/Short Equity
+and the fund composites tilt toward growth, with negative VAL loadings, and Equity Market
+Neutral is not quite market neutral yet keeps a significant alpha under every model. Most
+striking, DJCS Managed Futures has a negative alpha once TSMOM is included ($t=-2.2$), which is
+what we would expect from fees charged on a cheap, replicable strategy.
 
-\item \textbf{What does the loading on the lagged market return tell you?} It signals stale
-prices in illiquid holdings. The lagged loading is significant (about 0.06--0.12) for
-Convertible Arbitrage, FI Relative Value, Event Driven, Emerging Markets and the fund
-composites, whose assets are marked infrequently, so their reported returns respond to the
-market with a delay. Their true beta is closer to the sum of the two loadings, which means
-the CAPM understates their market risk and overstates their alpha. The lagged loading is
-near zero for Global Macro and Managed Futures, which trade liquid futures and are marked
-to market every day.
+\item \textbf{What does the loading on the lagged market return tell you?} It tells us that
+some funds report stale prices. The lagged loading is significant for strategies holding
+illiquid assets, such as Convertible Arbitrage, FI Relative Value and Event Driven, but close
+to zero for Global Macro and Managed Futures, which trade liquid futures. For the illiquid
+strategies the true beta is closer to the sum of the two loadings, so the CAPM understates
+their risk and overstates their alpha.
 \end{itemize}
 
 %======================================================================
@@ -230,40 +240,35 @@ to market every day.
 \subsection*{Steps 1--2: Rule and hypothesis (written before running)}
 
 \begin{itemize}
-\item \textbf{Which method we chose and why.} We chose inverse-volatility weighting,
-$w_i\propto 1/\hat\sigma_i$, over a ten-factor menu: RMRF, SMB, VAL$^{\text{everywhere}}$,
-MOM$^{\text{everywhere}}$, TSMOM, BAB, Quality/Defensive, Carry, STR and LTREV. The rule uses
-only volatilities, which are estimated far more precisely than means, so it should capture
-most of the diversification benefit with little estimation error. The benchmarks are equal
-weight and the in-sample tangency portfolio, $w\propto\hat\Sigma^{-1}\hat\mu$.
+\item \textbf{Which method did we choose and why?} We chose inverse-volatility weighting,
+$w_i\propto 1/\hat\sigma_i$, over ten factors: RMRF, SMB, VAL, MOM, TSMOM, BAB,
+Quality/Defensive, Carry, STR and LTREV. It only needs volatilities, which are estimated far
+more precisely than means, so it should keep most of the diversification benefit without much
+estimation error.
 
-\item \textbf{Predicted Sharpe ratios.} We predicted an in-sample Sharpe ratio of about 1.1
-and an out-of-sample Sharpe ratio of about 1.05 for inverse volatility (gap about 0.05),
-about 1.0 with no gap for equal weight, and about 1.9 in sample against 1.4 out of sample
-for tangency (gap about 0.5).
+\item \textbf{What in-sample and out-of-sample Sharpe ratios do we predict?} We predicted about
+1.1 in sample and 1.05 out of sample, a gap of only 0.05. For comparison, we expected equal
+weight to show no gap and tangency to fall from about 1.9 to 1.4.
 
-\item \textbf{Which method we expected to degrade most.} We expected tangency to degrade
-most. With ten correlated factors it leans heavily on noisy mean estimates and takes large
-offsetting positions in correlated pairs such as VAL and LTREV, or MOM and TSMOM.
+\item \textbf{Which method do we expect to degrade most out of sample, and why?} We expected
+tangency to degrade most. It relies on noisy estimates of the means and takes large offsetting
+positions in correlated pairs such as VAL and LTREV, so much of its in-sample Sharpe ratio is
+fitted noise.
 
-\item \textbf{Risk metric beyond Sharpe.} We chose maximum drawdown. Inverse volatility
-overweights low-volatility factors such as Quality and Carry, which tend to crash together
-in liquidity events, so we expected its drawdown to look worse than its Sharpe ratio
-suggests.
+\item \textbf{On which risk metric do we expect our rule to look worse than its Sharpe ratio
+suggests?} We expected maximum drawdown to look worse. Our rule overweights low-volatility
+factors such as Quality and Carry, which tend to crash together when liquidity dries up.
 \end{itemize}
 
 \subsection*{Step 3: Implementation}
 
-The common sample is January 1985 to February 2026 ($T=494$), limited by TSMOM at the start
-and by Quality and Carry at the end. Every portfolio is rescaled to 10\% annual volatility,
-so that drawdowns are comparable and not driven by leverage. For the out-of-sample version,
-weights estimated on even months are applied to odd months and vice versa, and each
-held-out half is scaled using the volatility of its estimation half only. This is a
-cross-fitted, held-out estimate, not a real-time backtest, because the estimation half
-contains months that come later in calendar time than the month being scored. The AMP
-spanning regression is $r_{p,t}=\alpha+\beta_1\text{RMRF}_t+\beta_2\text{VAL}_t+\beta_3\text{MOM}_t+\varepsilon_t$.
-The LLM-generated code reproduced our estimates exactly; the corrections we made are listed
-in the AI workflow log.
+\textbf{Sample and scaling.} The common sample runs from 1985-01 to 2026-02 ($T=494$), and
+every portfolio is scaled to 10\% annual volatility so that drawdowns are comparable. Out of
+sample, weights estimated on even months are applied to odd months and vice versa, using only
+the estimation half to scale each half. This is a held-out estimate rather than a real-time
+backtest, because the estimation half includes months that come later than the month being
+scored. The LLM's code reproduced our numbers exactly, and the corrections we made are in the
+AI log.
 
 \subsection*{Step 4: Results}
 
@@ -288,41 +293,32 @@ Tangency           & 1.68 & 1.31 & 0.37 & $-18.1\%$ & 1987-09 $\to$ 1987-12 $\to
 \end{table}
 
 \begin{itemize}
-\item \textbf{How large was the out-of-sample degradation for your rule versus the
-benchmarks? Did the method you predicted would degrade most actually degrade most?} Our rule
-barely degraded, and tangency degraded most, as we predicted. Inverse volatility and equal
-weight only need volatilities, which are almost identical across the two halves, so their
-Sharpe ratios hardly move. Tangency loses about 0.37 of Sharpe ratio, and its weights are
-unstable: Carry has a weight of $+0.27$ when estimated on even months and $-0.10$ on odd
-months. Even after degrading, tangency still edges out inverse volatility out of sample, so
-estimation error shrank its advantage rather than reversing it. Our predicted gaps were close,
-but we underestimated the level of every Sharpe ratio.
+\item \textbf{How large was the out-of-sample degradation for your rule versus the benchmarks?
+Did the method you predicted would degrade most actually degrade most?} Yes, tangency degraded
+most, while our rule barely moved. Inverse volatility and equal weight only use volatilities,
+which are almost the same in both halves, but tangency loses about 0.37 of Sharpe ratio because
+its weights swing between halves; Carry, for example, goes from long to short. Our predicted
+gaps were close, although every Sharpe ratio came out higher than we expected.
 
-\item \textbf{Did your rule earn a significant alpha over the AMP 3-factor model, or does
-the everywhere combination already span it? What does this say about whether your added
-complexity was worth it?} No, the alpha of about 2.7\% a year is economically meaningful but
-not robustly significant ($t=1.83$ with Newey--West errors). The AMP model explains about
-half of its variance, and the remaining return comes from factors outside the model, mainly
-Quality, Carry and TSMOM. Tangency's large in-sample alpha disappears once its weights are
-estimated on the other half of the sample. Extra complexity therefore buys nothing out of
-sample: the simple volatility-based rules do as well as the optimizer, and none of them
-clearly beats the everywhere factors.
+\item \textbf{Did your rule earn a significant alpha over the AMP 3-factor model, or does the
+everywhere combination already span it? What does this say about whether your added complexity
+was worth it?} No, our rule's alpha is not robustly significant. It earns about 2.7\% a year
+over the AMP model, but the $t$-statistic falls to 1.83 with Newey--West errors, and tangency's
+large in-sample alpha disappears out of sample. The extra complexity buys nothing: the simple
+rules do as well as the optimizer, and none clearly beats the everywhere factors.
 
-\item \textbf{On your chosen non-Sharpe risk metric, did your rule look worse than its
-Sharpe ratio suggested? Connect this to the non-normality you documented in Part 1.} Yes,
-the drawdown is worse than a Sharpe ratio of 1.27 suggests. At 10\% volatility the
-portfolio lost 23\% from September 2018 to March 2020 and needed until May 2021 to recover,
-almost three years in all. This matches the non-normality from Part 1: the combination
-inherits the factors' negative skewness (about $-1.0$) and fat tails (excess kurtosis about
-7), and diversification across factors does not remove crash risk when the factors fall
-together in a liquidity event.
+\item \textbf{On your chosen non-Sharpe risk metric, did your rule look worse than its Sharpe
+ratio suggested? Connect this to the non-normality you documented in Part 1.} Yes, the drawdown
+is worse than a Sharpe ratio of 1.27 suggests. At 10\% volatility our rule lost 23\% between
+2018 and March 2020 and took until May 2021 to recover. This is the non-normality from Part 1
+carried over: the factors are negatively skewed and fat-tailed, and diversifying across them
+does not help when they all fall at once.
 
-\item \textbf{What is the single most important limitation of your backtest?} Data snooping
-in the choice of factor menu is the most important limitation. All ten factors are
-published, and they were published because they worked over a sample that overlaps ours,
-so even the out-of-sample Sharpe ratios are optimistic. The even/odd split also assumes the
-factor returns are stationary over 40 years and is not a real-time test, and we ignore
-transaction costs, which fall hardest on STR and the high-turnover momentum factors.
+\item \textbf{What is the single most important limitation of your backtest?} Data snooping in
+the choice of factors is the most important limitation. All ten factors are well known because
+they worked over a period that overlaps our sample, so even our out-of-sample Sharpe ratios are
+probably too high. The even/odd split also assumes returns are stable over 40 years, and we
+ignore trading costs, which hit STR and momentum hardest.
 \end{itemize}
 
 \end{document}
